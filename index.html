@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://obniz.com/js/jquery-3.2.1.min.js"></script>
+  <script src="https://unpkg.com/obniz@3.3.0/obniz.js"></script>
+</head>
+<body>
+
+<div id="obniz-debug"></div>
+<h1>ルーレットふりかけ</h1>
+
+<button id="start">スタート</button>
+<button id="reset">戻す</button>
+
+<pre id="log"></pre>
+
+<script>
+var obniz = new Obniz("OBNIZ_ID_HERE"); // ★←Obniz IDを記入
+
+let servo = null;
+const possibleAngles = [-30, 60, 90];  // ランダムに選ぶ角度
+
+function log(message) {
+  $("#log").append(message + "\n");
+}
+
+// 角度に対応するパターン名を返す
+function getPatternName(angle) {
+  switch (angle) {
+    case -30: return "パターンA";
+    case 60: return "パターンB";
+    case 90: return "パターンC";
+    default: return "不明なパターン";
+  }
+}
+
+obniz.onconnect = async function () {
+  servo = obniz.wired("ServoMotor", {gnd: 0, vcc: 1, signal: 2});
+  log("接続完了");
+
+  // スタートボタンの処理
+  $("#start").on("click", function () {
+    const angle = possibleAngles[Math.floor(Math.random() * possibleAngles.length)];
+    const pattern = getPatternName(angle);
+
+    log(`▶︎ ${pattern}実施`);
+    servo.angle(angle);
+    log("✔️ 回転させました");
+  });
+
+  // リセットボタンの処理
+  $("#reset").on("click", function () {
+    log("↩ 元の位置に戻します");
+    servo.angle(0);
+    log("✔️ 戻しました");
+  });
+};
+
+obniz.onclose = function(){
+  $("#start").off("click");
+  $("#reset").off("click");
+};
+</script>
+
+</body>
+</html>
